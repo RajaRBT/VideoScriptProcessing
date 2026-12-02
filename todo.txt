@@ -1,0 +1,31 @@
+VIDEO SCRIPT STUDIO - TODO LIST
+
+Phase 1: Project Setup & Git Repo
+- [DONE] Initialize .gitignore (ignore .venv, .env, .streamlit/secrets.toml)
+- [DONE] Add dependencies to requirements.txt and pyproject.toml
+- [DONE] Install dependencies into .venv
+- [DONE] Configure Streamlit theme in .streamlit/config.toml
+- [PENDING] Create GitHub repo and push Step 1
+
+Phase 2: Step 1 - Upload & Extract Script Only
+- [DONE] Build script parser for .txt, .md, .srt, .vtt, .pdf, and .docx
+- [DONE] Add and pass parser unit tests (tests/test_script_parser.py)
+- [DONE] Build Streamlit UI for script upload, extraction preview, stats, filter, and download
+- [PENDING] Run and verify Step 1 live in browser (streamlit run streamlit_app.py)
+- [PENDING] Commit and push Step 1 to git repo
+
+Phase 3: Step 2 - Answer User Queries from Uploaded Script
+- [PENDING] Add Groq Q&A backend grounded strictly in the uploaded script
+- [PENDING] Add Q&A chat UI with streaming responses and starter prompts
+- [PENDING] Test Q&A live and verify unit tests
+- [PENDING] Commit and push Step 2 to git repo
+
+Phase 4: Step 3 - Create Quiz from Uploaded Script
+- [PENDING] Add quiz generator (multiple choice, true/false, short answer)
+- [PENDING] Add interactive quiz UI, instant grading, explanations, and export
+- [PENDING] Test Quiz Studio live and verify unit tests
+- [PENDING] Commit and push Step 3 to git repo
+
+Phase 5: Live Deployment
+- [PENDING] Deploy streamlit_app.py on Streamlit Community Cloud from GitHub
+- [PENDING] Add GROQ_API_KEY in Streamlit Cloud Secrets and verify live URL

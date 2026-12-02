@@ -1,38 +1,26 @@
 # Video Script Studio
 
-An interactive **Streamlit** application for uploading video scripts or transcripts, asking grounded questions about the script, and generating interactive quizzes from the uploaded content.
+A Streamlit application built step by step (tracked in [todo.txt](todo.txt)).
 
-## Features
-
-- **Multi-format script upload**: Supports `.txt`, `.md`, `.srt`, `.vtt`, `.pdf`, and `.docx` files, plus a built-in sample script.
-- **Script Q&A chat**: Streaming answers grounded strictly in the uploaded script using Groq LLMs, with starter prompt suggestions.
-- **Quiz studio**: Generate customizable multiple-choice, true/false, and short-answer quizzes with instant grading, explanations, script quotes, and Markdown/JSON export.
-- **Script preview**: Inspect extracted text, word count, estimated speaking time, and keyword search.
+## Current milestone: Step 1 — Script upload & extraction
+- Upload video scripts or transcripts in `.txt`, `.md`, `.srt`, `.vtt`, `.pdf`, or `.docx` format.
+- Automatically clean subtitle timestamps/markup and extract readable script text.
+- View word, character, line, and estimated speaking-time metrics, filter lines by keyword, and download extracted text.
 
 ## Local setup
 
-1. Install dependencies (using `uv` or `pip`):
-   ```bash
+1. Install dependencies:
+   ```powershell
    uv sync
    # or: pip install -r requirements.txt
    ```
-2. Set your Groq API key in `.env`:
-   ```env
-   GROQ_API_KEY=gsk_your_key_here
-   ```
-3. Run the Streamlit app:
-   ```bash
+2. Run the Streamlit app:
+   ```powershell
    streamlit run streamlit_app.py
    ```
 
-## Deploying live (Streamlit Community Cloud)
-
-1. Push this repository to GitHub (`.env` is gitignored so your local key stays private).
-2. In [Streamlit Community Cloud](https://share.streamlit.io/), create a new app pointing to `streamlit_app.py`.
-3. Add `GROQ_API_KEY = "gsk_..."` in the app's **Secrets** settings.
-
 ## Running tests
 
-```bash
+```powershell
 python -m unittest discover -s tests -v
 ```
