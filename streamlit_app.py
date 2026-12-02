@@ -1,6 +1,8 @@
-"""Video Script Studio — Step 1: Upload and extract video script text."""
+"""Video Script Studio — Step 1: Upload & extract script with live todo progress."""
 
 from __future__ import annotations
+
+from pathlib import Path
 
 import streamlit as st
 
@@ -9,12 +11,15 @@ from videoscriptprocessing.script_parser import (
     compute_script_stats,
     parse_uploaded_script,
 )
+from videoscriptprocessing.todo_parser import load_todo_summary
 
 st.set_page_config(
     page_title="Video script studio",
     page_icon=":material/upload_file:",
     layout="wide",
 )
+
+TODO_PATH = Path(__file__).resolve().parent / "todo.txt"
 
 SAMPLE_SCRIPT_NAME = "sample_rag_explainer.txt"
 SAMPLE_SCRIPT_TEXT = """[00:00 - Intro]
@@ -43,6 +48,7 @@ def init_session_state() -> None:
         "script_name": "",
         "script_text": "",
         "upload_signature": "",
+        "active_view": "Extract script",
     }
     for key, value in defaults.items():
         if key not in st.session_state:
@@ -57,11 +63,12 @@ def load_script_into_state(name: str, text: str, signature: str) -> None:
 
 
 init_session_state()
+todo_summary = load_todo_summary(TODO_PATH)
 
-# --- Sidebar: Script upload ---
+# --- Sidebar: Script upload & progress indicator ---
 with st.sidebar:
     st.title("Video script studio")
-    st.caption("Step 1: Upload a video script or transcript to extract and inspect its text.")
+    st.caption("Step 1: Upload a video script and extract clean text.")
 
     uploaded_file = st.file_uploader(
         "Upload your script",
@@ -103,8 +110,52 @@ with st.sidebar:
             load_script_into_state("", "", "")
             st.rerun()
 
-# --- Main workspace: Extracted script view ---
+    if todo_summary.total_count > 0:
+        ratio = todo_summary.done_count / todo_summary.total_count
+        with st.container(border=True):
+            st.caption("Development progress")
+            st.progress(
+                ratio,
+                text=f"{todo_summary.done_count} of {todo_summary.total_count} tasks done",
+            )
+
+# --- Main workspace ---
 st.header("Upload and extract script")
+
+active_view = st.segmented_control(
+    "View",
+    options=["Extract script", "Todo progress"],
+    key="active_view",
+    label_visibility="collapsed",
+)
+
+if active_view == "Todo progress":
+    if todo_summary.total_count == 0:
+        st.info("No tasks found in `todo.txt`.", icon=":material/info:")
+    else:
+        ratio = todo_summary.done_count / todo_summary.total_count
+        pending_count = todo_summary.total_count - todo_summary.done_count
+        m1, m2, m3 = st.columns(3)
+        m1.metric("Completed", todo_summary.done_count, border=True, height="stretch")
+        m2.metric("Pending", pending_count, border=True, height="stretch")
+        m3.metric("Completion", f"{round(ratio * 100)}%", border=True, height="stretch")
+
+        st.progress(ratio, text=f"Overall progress: {todo_summary.done_count}/{todo_summary.total_count}")
+
+        phases: dict[str, list[tuple[str, bool]]] = {}
+        for item in todo_summary.items:
+            phases.setdefault(item.phase, []).append((item.text, item.done))
+
+        for phase_name, phase_items in phases.items():
+            with st.container(border=True):
+                phase_done = sum(1 for _, is_done in phase_items if is_done)
+                st.subheader(f"{phase_name} ({phase_done}/{len(phase_items)})")
+                for text, is_done in phase_items:
+                    if is_done:
+                        st.markdown(f"- :green-badge[DONE] {text}")
+                    else:
+                        st.markdown(f"- :gray-badge[PENDING] {text}")
+    st.stop()
 
 if not st.session_state.script_text:
     with st.container(border=True):

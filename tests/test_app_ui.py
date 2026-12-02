@@ -1,4 +1,4 @@
-"""UI tests for Step 1 (script upload and extraction) using Streamlit AppTest."""
+"""UI tests for Step 1 (script upload, extraction, and todo progress) using AppTest."""
 
 from __future__ import annotations
 
@@ -11,11 +11,15 @@ APP_PATH = str(Path(__file__).resolve().parents[1] / "streamlit_app.py")
 
 
 class ScriptUploadAppTests(unittest.TestCase):
-    def test_initial_load_shows_empty_state(self) -> None:
+    def test_initial_load_shows_empty_state_and_todo_view(self) -> None:
         at = AppTest.from_file(APP_PATH, default_timeout=20).run()
         self.assertFalse(at.exception)
         self.assertTrue(any("Upload and extract script" in h.value for h in at.header))
         self.assertTrue(any("No script uploaded yet" in s.value for s in at.subheader))
+
+        at.segmented_control(key="active_view").set_value("Todo progress").run()
+        self.assertFalse(at.exception)
+        self.assertTrue(any(m.label == "Completed" for m in at.metric))
 
     def test_load_sample_script_and_clear(self) -> None:
         at = AppTest.from_file(APP_PATH, default_timeout=20).run()
